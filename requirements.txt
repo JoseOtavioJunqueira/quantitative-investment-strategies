@@ -1,0 +1,8 @@
+yfinance
+ta
+scikit-learn
+pandas
+numpy
+matplotlib
+seaborn
+jupyter

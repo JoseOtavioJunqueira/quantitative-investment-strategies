@@ -1,48 +1,46 @@
 # Quantitative Investment Strategies using Supervised Learning
 
-Este repositório contém duas abordagens distintas de investimento quantitativo, utilizando algoritmos de aprendizado supervisionado.
+Two independent applications of supervised machine learning to investment decisions, using live market data pulled via `yfinance`.
 
-## 🧠 Objetivo
+## 1. Systematic Asset Allocation
 
-Demonstrar a aplicação de técnicas de aprendizado de máquina na construção de estratégias de investimento, focando em:
+A multi-label `RandomForestClassifier` predicts, month by month, which of four asset classes (SPY — equities, GLD — gold, TLT — bonds, UUP — dollar) will be among the top performers, based on historical returns and momentum. Predictions are converted into monthly portfolio allocations and backtested from 2015–2023.
 
-1. **Alocação sistemática entre classes de ativos**
-   - Previsão da classe de ativos com melhor desempenho futuro.
-   - Utilização de dados históricos e **indicadores macroeconômicos simulados**.
+**Results:** the model reached 80% validation accuracy at picking the top-performing assets, but the resulting portfolio returned ~124% cumulatively — ahead of TLT (93%) and UUP (116%), but behind GLD (168%) and SPY (269%). The honest takeaway: correct predictions didn't fully translate into returns, since splitting allocation across two assets each month smooths out gains when one asset (SPY) dominates. This tension between classification accuracy and portfolio performance is discussed in the notebook.
 
-2. **Trading sistemático com indicadores técnicos**
-   - Geração de sinais de compra e venda.
-   - Utilização de **indicadores técnicos inéditos**, diferentes dos explorados em aula.
+## 2. Systematic Trading with Technical Indicators
 
-## 🛠️ Tecnologias e Bibliotecas Utilizadas
+A `RandomForestClassifier` (tuned via `GridSearchCV`) generates Buy/Hold/Sell signals for AAPL (2018–2024) from technical indicators — Vortex, Williams %R, Keltner Channels, RSI, MACD, volume moving average.
 
-- `Python 3`
-- `pandas`, `numpy` – Manipulação de dados
-- `scikit-learn` – Modelagem com aprendizado supervisionado
-- `matplotlib`, `seaborn` – Visualização de dados
-- `yfinance` – Coleta de dados financeiros
+**Results on the test period:**
+- Strategy return: **59.25%** vs. **34.58%** for buy-and-hold AAPL
+- Max drawdown: **-21.98%**
+- Annualized Sharpe ratio: **1.46**
+- Classification accuracy: **39%** — the model struggled with the "Hold" class (never predicted) and had low recall for "Buy" (23%), leaning heavily toward "Sell" predictions
 
-## 📈 Estratégias
+The strategy beat its benchmark with a strong risk-adjusted return despite an imperfect classifier — the notebook's conclusion digs into why (class imbalance, threshold tuning, the case for time-series-aware cross-validation) as next steps.
 
-### 🪙 Alocação Sistemática
-Modelos supervisionados são treinados para prever a melhor classe de ativos com base em indicadores econômicos simulados e séries temporais históricas.
+## Tech Stack
 
-### 📉 Trading Sistemático
-Algoritmos de aprendizado supervisionado são utilizados para identificar padrões de compra e venda a partir de indicadores técnicos diferentes dos apresentados em aula. A estratégia é testada em dados fora da amostra para avaliação robusta.
+- Python 3
+- pandas, numpy — data manipulation
+- scikit-learn — classification models, `GridSearchCV`
+- ta — technical indicators
+- matplotlib, seaborn — visualization
+- yfinance — market data
 
-## 📊 Avaliação
+## Getting Started
 
-Os seguintes critérios foram considerados na elaboração do projeto:
+```bash
+pip install -r requirements.txt
+jupyter notebook quantitative_invest.ipynb
+```
 
-- Originalidade na seleção dos dados e indicadores
-- Correta aplicação dos algoritmos de aprendizado supervisionado
-- Qualidade dos resultados e validação
-- Clareza e organização do notebook
+Both notebooks download data live from Yahoo Finance on each run — no local data files needed.
 
-## 📄 Licença
+## License
 
-Este projeto está licenciado sob os termos da [Licença MIT](LICENSE).
+MIT — see [LICENSE](LICENSE).
 
 ---
-
-> Este trabalho foi desenvolvido como parte das atividades acadêmicas da disciplina de Introdução à Computação no Mercado Finaneiro.
+> Developed as part of the "Introdução à Computação no Mercado Financeiro" course.
